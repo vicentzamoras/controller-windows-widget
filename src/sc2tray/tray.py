@@ -80,11 +80,11 @@ class App:
 
     def _key(self):
         st = self.state
-        return icons.kind_of(st, self.cfg["low_threshold"]), st.battery_pct, self.light
+        return icons.kind_of(st, self.cfg["low_threshold"]), st.battery_pct, self.light, self.icon_style()
 
     def _image(self):
-        kind, pct, light = self._drawn = self._key()
-        return icons.render(kind, pct, light, self.size)
+        kind, pct, light, style = self._drawn = self._key()
+        return icons.render(kind, pct, light, self.size, style)
 
     def _refresh(self):
         if self._key() != self._drawn:
@@ -164,6 +164,19 @@ class App:
         self._refresh()
         self.panel.call(self.panel.refresh)
 
+    def icon_styles(self):
+        """(config value, label) of the tray icon styles this PC can draw."""
+        return [(style, t(f"icon_{style}")) for style in icons.available()]
+
+    def icon_style(self):
+        """The chosen style, or the original one where Windows lacks its font."""
+        style = self.cfg["icon_style"]
+        return style if style in icons.available() else icons.DRAWN
+
+    def set_icon_style(self, style):
+        self.cfg.set("icon_style", style)
+        self._refresh()
+
     def toggle_autostart(self):
         try:
             config.set_autostart(not config.autostart_enabled())
@@ -184,6 +197,8 @@ class App:
                                       checked=lambda item: self.cfg[key])
         language = lambda choice, label: MenuItem(label, lambda: self.set_language(choice), radio=True,
                                                   checked=lambda item: self.cfg["language"] == choice)
+        style = lambda choice, label: MenuItem(label, lambda: self.set_icon_style(choice), radio=True,
+                                               checked=lambda item: self.icon_style() == choice)
         return Menu(
             # Default item: left click (and its bold label) opens the panel
             MenuItem(lambda item: header(self.state), lambda: self.panel.call(self.panel.toggle), default=True),
@@ -193,6 +208,7 @@ class App:
             *[toggle(key) for key, _ in self.toggles()],
             MenuItem(t("autostart"), self.toggle_autostart,
                      checked=lambda item: config.autostart_enabled()),
+            MenuItem(t("icon_style"), Menu(*[style(choice, label) for choice, label in self.icon_styles()])),
             MenuItem(t("language"), Menu(*[language(choice, label) for choice, label in self.languages()])),
             Menu.SEPARATOR,
             MenuItem(t("quit"), self.quit))

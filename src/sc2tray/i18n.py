@@ -68,6 +68,10 @@ STRINGS = {
     "autostart": ("Iniciar con Windows", "Start with Windows"),
     "language": ("Idioma", "Language"),
     "language_system": ("Según el sistema", "System default"),
+    "icon_style": ("Estilo del icono", "Icon style"),
+    "icon_taskbar": ("Barra de tareas de Windows 11", "Windows 11 taskbar"),
+    "icon_fluent": ("Segoe Fluent Icons", "Segoe Fluent Icons"),
+    "icon_drawn": ("Original", "Original"),
     "quit": ("Salir", "Quit"),
     # notifications
     "low_title": ("Batería baja: {n} %", "Low battery: {n}%"),
