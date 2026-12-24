@@ -43,6 +43,40 @@ def test_icon_kind():
     assert icons.render(icons.CHARGING, 46, False, 20).size == (20, 20)
 
 
+def test_native_glyphs():
+    assert icons.glyphs(icons.TASKBAR, icons.NORMAL, 78) == (0xF8D0, 0xF8D8)
+    assert icons.glyphs(icons.TASKBAR, icons.LOW, 3) == (0xF8D0, 0xF8D1)          # never quite empty
+    assert icons.glyphs(icons.TASKBAR, icons.CHARGING, 20) == (0xF8DB, 0xF8D2)
+    assert icons.glyphs(icons.TASKBAR, icons.CHARGING, 100) == (0xF8DB, 0xF8E3)
+    assert icons.glyphs(icons.TASKBAR, icons.FULL, 100) == (0xF8E4, 0xF8EC)
+    assert icons.glyphs(icons.FLUENT, icons.NORMAL, 100) == (0xEBA0, 0xEBAA)
+    assert icons.glyphs(icons.FLUENT, icons.CHARGING, 46) == (0xEBAB, 0xEBB0)
+    for style in (icons.TASKBAR, icons.FLUENT):
+        assert icons.glyphs(style, icons.NORMAL, -1)[1] is None                   # level unknown
+        assert icons.glyphs(style, icons.OFF, 78)[1] is icons.glyphs(style, icons.DOCK, 78)[1] is None
+
+
+def test_native_icon_falls_back_to_the_drawn_one(monkeypatch):
+    drawn = icons.render(icons.NORMAL, 78, False, 16)
+    for font in ("missing.ttf", icons.WINDOWS / "Fonts/arial.ttf"):               # no font, or no battery in it
+        monkeypatch.setitem(icons.FONTS, icons.TASKBAR, font)
+        icons._native_font.cache_clear()
+        assert icons.render(icons.NORMAL, 78, False, 16, icons.TASKBAR) == drawn
+        assert icons.TASKBAR not in icons.available()
+        app = make_app()
+        app.cfg["icon_style"] = icons.TASKBAR
+        assert app.icon_style() == icons.DRAWN
+    icons._native_font.cache_clear()
+
+
+def test_icons_are_centred():
+    for style in icons.available():
+        for size in (16, 20, 24, 28, 32, 40):
+            alpha = icons.render(icons.NORMAL, 78, False, size, style).getchannel("A")
+            x0, y0, x1, y1 = alpha.point(lambda a: 255 if a > 60 else 0).getbbox()
+            assert abs(x0 - (size - x1)) <= 1 and abs(y0 - (size - y1)) <= 1, (style, size)
+
+
 class FakeIcon:
     def __init__(self):
         self.sent = []

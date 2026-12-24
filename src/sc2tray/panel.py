@@ -508,9 +508,12 @@ class Panel:
         tunes = [(label, lambda n=name: app.find(n), False, True) for name, label in app.melodies()]
         languages = [(label, lambda c=choice: app.set_language(c), cfg["language"] == choice, True)
                      for choice, label in app.languages()]
+        styles = [(label, lambda s=style: app.set_icon_style(s), app.icon_style() == style, True)
+                  for style, label in app.icon_styles()]
         entries = [(t("find"), tunes, False, awake), None,
                    *[(label, lambda k=key: cfg.toggle(k), cfg[key], True) for key, label in app.toggles()],
                    (t("autostart"), app.toggle_autostart, config.autostart_enabled(), True),
+                   (t("icon_style"), styles, False, True),
                    (t("language"), languages, False, True),
                    None,
                    (t("quit"), app.quit, False, True)]

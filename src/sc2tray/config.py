@@ -17,6 +17,7 @@ DEFAULTS = {
     "notify_full": True,
     "notify_disconnect": False,
     "language": "system",       # "system" or a key of i18n.LANGUAGES
+    "icon_style": "taskbar",    # one of icons.STYLES; "drawn" where Windows lacks its font
 }
 
 

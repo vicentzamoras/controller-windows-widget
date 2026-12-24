@@ -17,8 +17,11 @@ can be switched from the menu.
 
 ## Features
 
-- **Tray icon**: a level bar that follows the battery, coloured for charging,
-  low battery and disconnected states.
+- **Tray icon**: a battery that follows the level, coloured for charging, low
+  battery and disconnected states. "Icon style" in the menus picks Windows 11's
+  own taskbar battery (the default), the Segoe Fluent Icons one or the app's
+  original. The first two are read from the fonts installed with Windows, not
+  shipped with the app; without them it uses the original.
 - **Flyout panel** (left click): the Plasma widget's card at 130 %, with the
   controller illustration, the battery level in big type, a vertical battery
   coloured like the controller's LED (white on the puck, blue on Bluetooth,
@@ -29,7 +32,8 @@ can be switched from the menu.
   them (tick-tock, bird, ringing, SOS, alarm), so you can locate it.
 - **Tooltip**: level, charging state, link, signal and time left.
 - **Context menu** (right click): find the controller, low battery / charge
-  complete / disconnect notifications, start with Windows and language.
+  complete / disconnect notifications, start with Windows, icon style and
+  language.
 - **Works alongside Steam**: HID reads are shared, so Steam keeps working.
 - Battery history for the last 24 hours, used for the time-left estimate.
 
@@ -90,7 +94,7 @@ The other product IDs are `28de:1302` (USB-C), `28de:1303` (Bluetooth) and
 | `src/sc2tray/device.py` | hidapi: the live vendor collection, the dock (MI_06), "find my controller" |
 | `src/sc2tray/monitor.py` | reader thread and dock polling, producing a `ControllerState` |
 | `src/sc2tray/state.py` | state, time-left estimate, history |
-| `src/sc2tray/icons.py` | the tray icon, drawn with Pillow |
+| `src/sc2tray/icons.py` | the tray icon: Windows' battery glyphs or the original drawing |
 | `src/sc2tray/tray.py` | pystray: icon, tooltip, menu, notifications |
 | `src/sc2tray/panel.py` | the flyout panel (tkinter and Pillow) |
 | `src/sc2tray/text.py` | tooltip, menu and panel wording |
